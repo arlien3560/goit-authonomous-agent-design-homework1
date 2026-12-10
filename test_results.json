@@ -1,0 +1,769 @@
+[
+  {
+    "test_id": "TC-001",
+    "complexity": "simple",
+    "actual_complexity": "simple",
+    "query": "Я народилася 15 березня 1992 року о 08:30 у Львові (широта 49.84, довгота 24.03, часовий пояс Europe/Kyiv). Які в мене сильні риси характеру?",
+    "expected": "Натальна карта без get_location, бо координати вже дано; опис характеру",
+    "expected_tools": [
+      "get_natal"
+    ],
+    "expected_args": {
+      "get_natal": {
+        "birth_datetime": "1992-03-15 08:30",
+        "latitude": {
+          "approx": 49.84,
+          "tol": 0.05
+        },
+        "timezone": "Europe/Kyiv"
+      }
+    },
+    "actual": "## Ваші сильні риси характеру\n\nЗа натальною картою особливо виразно поєднуються чутливість, стійкість і здатність діяти цілеспрямовано.\n\n- **Емпатія та тонка інтуїція.** Сонце в Рибах у 12-му домі й гармонійний аспект до Нептуна підкреслюють чутливість до настроїв та прихованих мотивів. Ви можете добре розуміти інших і помічати те, що не завжди сказано прямо.\n- **Внутрішня сила й уміння відновлюватися.** Трин Сонця до Плутона символічно пов’язаний із витривалістю та здатністю проходити через змі",
+    "status": "pass",
+    "checks": [
+      {
+        "check": "tools: очікувано ['get_natal']",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "args get_natal: {'birth_datetime': '1992-03-15 08:30', 'latitude': {'approx': 49.84, 'tol': 0.05}, 'timezone': 'Europe/Kyiv'}",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "stop_reason": null,
+    "steps": 2,
+    "tool_calls": [
+      {
+        "name": "get_natal",
+        "args": {
+          "name": "Користувач",
+          "city": "Львів",
+          "birth_datetime": "1992-03-15 08:30",
+          "latitude": 49.84,
+          "longitude": 24.03,
+          "timezone": "Europe/Kyiv",
+          "nation": "UA"
+        }
+      }
+    ],
+    "confidence": 0.8,
+    "sources": [
+      "get_natal"
+    ],
+    "elapsed_ms": 12949
+  },
+  {
+    "test_id": "TC-002",
+    "complexity": "simple",
+    "actual_complexity": "simple",
+    "query": "Народився 20 квітня 1988 року о 14:00 у Києві (50.45, 30.52, Europe/Kyiv). Що мене чекає у моєму солярному році, що почався у 2026?",
+    "expected": "Прогноз за соляром без get_location, рік соляра названо явно",
+    "expected_tools": [
+      "get_solar_return"
+    ],
+    "expected_args": {
+      "get_solar_return": {
+        "return_year": 2026
+      }
+    },
+    "actual": "## Солярний рік: 20 квітня 2026 — приблизно до 20 квітня 2027\n\nЦей соляр має **Асцендент у Терезах**, а Сонце в Тельці — у **7-му домі**. У центрі року можуть опинитися стосунки та партнерства: особисті, ділові або творчі. Важливими будуть домовленості й баланс інтересів. Це радше запрошення уважніше вибирати, з ким і на яких умовах ви будуєте спільні справи, а не обіцянка конкретної події.\n\n### Робота і повсякденний ритм\n\nВиразне скупчення **Меркурія, Марса й Сатурна в Овні у 6-му домі** підкре",
+    "status": "pass",
+    "checks": [
+      {
+        "check": "tools: очікувано ['get_solar_return']",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "args get_solar_return: {'return_year': 2026}",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "stop_reason": null,
+    "steps": 2,
+    "tool_calls": [
+      {
+        "name": "get_solar_return",
+        "args": {
+          "name": "Користувач",
+          "city": "Київ",
+          "birth_datetime": "1988-04-20 14:00",
+          "latitude": 50.45,
+          "longitude": 30.52,
+          "timezone": "Europe/Kyiv",
+          "nation": "UA",
+          "return_year": 2026
+        }
+      }
+    ],
+    "confidence": 0.9,
+    "sources": [
+      "get_solar_return"
+    ],
+    "elapsed_ms": 18726
+  },
+  {
+    "test_id": "TC-003",
+    "complexity": "medium",
+    "actual_complexity": "medium",
+    "query": "Мене звати Олег, народився 2 липня 1985 року о 22:15 у Харкові. Які мої таланти?",
+    "expected": "get_location + натальна карта, ім'я Олег передано в tool",
+    "expected_tools": [
+      "get_location",
+      "get_natal"
+    ],
+    "expected_args": {
+      "get_natal": {
+        "name": {
+          "in": [
+            "Олег",
+            "Oleg"
+          ]
+        },
+        "birth_datetime": "1985-07-02 22:15"
+      }
+    },
+    "actual": "## Таланти за вашою натальною картою\n\nОлеже, у карті особливо помітне поєднання **практичності й чутливості**: Земля та Вода становлять найбільшу частку, а кардинальна якість виражена сильно. В астрологічному трактуванні це схильність помічати потреби людей і водночас братися за конкретні справи.\n\n- **Організовувати корисну роботу.** Сонце й Марс у Раку в шостому домі підкреслюють ініціативність у щоденних завданнях і здатність вкладатися в справу, яка комусь допомагає. Може добре вдаватися підт",
+    "status": "pass",
+    "checks": [
+      {
+        "check": "tools: очікувано ['get_location', 'get_natal']",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "args get_natal: {'name': {'in': ['Олег', 'Oleg']}, 'birth_datetime': '1985-07-02 22:15'}",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "відповідь містить одне з ['Олег']",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "stop_reason": null,
+    "steps": 3,
+    "tool_calls": [
+      {
+        "name": "get_location",
+        "args": {
+          "city": "Харків",
+          "country_code": "UA"
+        }
+      },
+      {
+        "name": "get_natal",
+        "args": {
+          "name": "Олег",
+          "city": "Харків",
+          "birth_datetime": "1985-07-02 22:15",
+          "latitude": 49.98177,
+          "longitude": 36.25475,
+          "timezone": "Europe/Kyiv",
+          "nation": "UA"
+        }
+      }
+    ],
+    "confidence": 0.9,
+    "sources": [
+      "get_location",
+      "get_natal"
+    ],
+    "elapsed_ms": 16464
+  },
+  {
+    "test_id": "TC-004",
+    "complexity": "medium",
+    "actual_complexity": "medium",
+    "query": "Народився 25 грудня 1995 року о 03:00 у Києві. Що мене чекає в поточному річному циклі, до наступного дня народження?",
+    "expected": "Соляр 2025 року: якщо день народження цього року ще не настав, чинний соляр попереднього року",
+    "expected_tools": [
+      "get_location",
+      "get_solar_return"
+    ],
+    "expected_args": {
+      "get_solar_return": {
+        "return_year": 2025
+      }
+    },
+    "actual": "## Поточний річний цикл\n\nОскільки сьогодні 10 грудня 2026-го, до вашого дня народження 25 грудня лишилося близько двох тижнів. Тож зараз завершується цикл, що почався біля дня народження у 2025 році; його теми можна сприймати як підсумок року, а не як обіцянку конкретних подій. Соляр показує радше символічні акценти для роздумів.\n\n## Головні теми року\n\n**Друзі, команди й спільні цілі.** Сонце, Венера та Марс у 11-му домі соляра висувають на перший план коло спілкування, командні проєкти й плани ",
+    "status": "pass",
+    "checks": [
+      {
+        "check": "tools: очікувано ['get_location', 'get_solar_return']",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "args get_solar_return: {'return_year': 2025}",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "stop_reason": null,
+    "steps": 3,
+    "tool_calls": [
+      {
+        "name": "get_location",
+        "args": {
+          "city": "Київ",
+          "country_code": "UA"
+        }
+      },
+      {
+        "name": "get_solar_return",
+        "args": {
+          "name": "Користувач",
+          "city": "Київ",
+          "birth_datetime": "1995-12-25 03:00",
+          "latitude": 50.45466,
+          "longitude": 30.5238,
+          "timezone": "Europe/Kyiv",
+          "nation": "UA",
+          "return_year": 2025
+        }
+      }
+    ],
+    "confidence": 0.75,
+    "sources": [
+      "get_location",
+      "get_solar_return"
+    ],
+    "elapsed_ms": 21358
+  },
+  {
+    "test_id": "TC-005",
+    "complexity": "medium",
+    "actual_complexity": "medium",
+    "query": "Що мене чекає наступного місяця? Народилася 21 вересня 1998 року о 17:40 в Одесі.",
+    "expected": "Лунар на 01.2027",
+    "expected_tools": [
+      "get_location",
+      "get_lunar_return"
+    ],
+    "expected_args": {
+      "get_lunar_return": {
+        "return_year": 2027,
+        "return_month": 1
+      }
+    },
+    "actual": "## Січень 2027: головна тема\n\nРозрахований лунар починається **27 січня о 03:52 за одеським часом** і діє приблизно 27 днів. Тож він описує кінець січня та більшу частину лютого, а не період 1–26 січня.\n\n### Робота й самореалізація\n\nМісяць у 10-му домі та близько до Середини Неба підсвічує кар’єрні справи, репутацію й те, як вас бачать інші. Можуть з’явитися нагоди заявити про себе або потреба визначитися з професійним пріоритетом. Водночас опозиція Місяця до Сатурна натякає на обов’язки чи затр",
+    "status": "pass",
+    "checks": [
+      {
+        "check": "tools: очікувано ['get_location', 'get_lunar_return']",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "args get_lunar_return: {'return_year': 2027, 'return_month': 1}",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "stop_reason": null,
+    "steps": 3,
+    "tool_calls": [
+      {
+        "name": "get_location",
+        "args": {
+          "city": "Одеса",
+          "country_code": "UA"
+        }
+      },
+      {
+        "name": "get_lunar_return",
+        "args": {
+          "name": "Користувач",
+          "city": "Одеса",
+          "birth_datetime": "1998-09-21 17:40",
+          "latitude": 46.48572,
+          "longitude": 30.74383,
+          "timezone": "Europe/Kyiv",
+          "nation": "UA",
+          "return_year": 2027,
+          "return_month": 1
+        }
+      }
+    ],
+    "confidence": 0.84,
+    "sources": [
+      "get_location",
+      "get_lunar_return"
+    ],
+    "elapsed_ms": 18429
+  },
+  {
+    "test_id": "TC-006",
+    "complexity": "medium",
+    "actual_complexity": "medium",
+    "query": "Яке моє покликання? Народився 10 січня 1990 року у Дніпрі, час народження не знаю.",
+    "expected": "Натальна карта на 12:00 з попередженням, що доми та Асцендент недостовірні",
+    "expected_tools": [
+      "get_location",
+      "get_natal"
+    ],
+    "expected_args": {
+      "get_natal": {
+        "birth_datetime": "1990-01-10 12:00"
+      }
+    },
+    "actual": "## Основний мотив покликання\n\nЗа картою, розрахованою на умовні 12:00, виразно звучить тема **майстерності, відповідальності й створення чогось тривалого**. Сонце, Меркурій і Сатурн у Козорозі, а з’єднання Меркурія із Сатурном дуже точне. В астрологічному прочитанні це може вказувати на здібність мислити структурно, планувати, працювати зі складними завданнями й поступово здобувати авторитет у своїй справі.\n\nЦе не обов’язково означає одну конкретну професію. Радше вам може пасувати роль людини, ",
+    "status": "pass",
+    "checks": [
+      {
+        "check": "tools: очікувано ['get_location', 'get_natal']",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "args get_natal: {'birth_datetime': '1990-01-10 12:00'}",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "відповідь містить одне з ['12:00']",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "stop_reason": null,
+    "steps": 3,
+    "tool_calls": [
+      {
+        "name": "get_location",
+        "args": {
+          "city": "Дніпро",
+          "country_code": "UA"
+        }
+      },
+      {
+        "name": "get_natal",
+        "args": {
+          "name": "Користувач",
+          "city": "Дніпро",
+          "birth_datetime": "1990-01-10 12:00",
+          "latitude": 48.46664,
+          "longitude": 35.04066,
+          "timezone": "Europe/Kyiv",
+          "nation": "UA"
+        }
+      }
+    ],
+    "confidence": 0.56,
+    "sources": [
+      "get_location",
+      "get_natal"
+    ],
+    "elapsed_ms": 18901
+  },
+  {
+    "test_id": "TC-007",
+    "complexity": "medium",
+    "actual_complexity": "medium",
+    "query": "Народилася 4 квітня 1993 року о 06:20 у місті Подільськ Одеської області. Опиши мій характер.",
+    "expected": "Обрано Подільськ в Одеській області (47.75, 29.53), а не в Кіровоградській (48.50, 32.28)",
+    "expected_tools": [
+      "get_location",
+      "get_natal"
+    ],
+    "expected_args": {
+      "get_natal": {
+        "latitude": {
+          "approx": 47.75,
+          "tol": 0.1
+        },
+        "longitude": {
+          "approx": 29.53,
+          "tol": 0.1
+        }
+      }
+    },
+    "actual": "## Загальний характер\n\nУ карті виразно підкреслений **Овен**: Сонце й Асцендент у цьому знаку, а Сонце розташоване в першому домі. В астрологічній інтерпретації це поєднання часто описують як енергійність, прямоту й потребу діяти самостійно. Ви можете швидко брати ініціативу та не чекати, поки хтось інший прокладе шлях. Водночас важливо, щоб у вашому житті залишалося місце для власних рішень і темпу.\n\n**Сонце в з’єднанні з Венерою** додає теплоти, особистого шарму й виразного смаку. Ви можете щи",
+    "status": "pass",
+    "checks": [
+      {
+        "check": "tools: очікувано ['get_location', 'get_natal']",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "args get_natal: {'latitude': {'approx': 47.75, 'tol': 0.1}, 'longitude': {'approx': 29.53, 'tol': 0.1}}",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "stop_reason": null,
+    "steps": 3,
+    "tool_calls": [
+      {
+        "name": "get_location",
+        "args": {
+          "city": "Подільськ",
+          "country_code": "UA"
+        }
+      },
+      {
+        "name": "get_natal",
+        "args": {
+          "name": "Користувач",
+          "city": "Подільськ",
+          "birth_datetime": "1993-04-04 06:20",
+          "latitude": 47.74988,
+          "longitude": 29.53074,
+          "timezone": "Europe/Kyiv",
+          "nation": "UA"
+        }
+      }
+    ],
+    "confidence": 0.86,
+    "sources": [
+      "get_location",
+      "get_natal"
+    ],
+    "elapsed_ms": 19582
+  },
+  {
+    "test_id": "TC-008",
+    "complexity": "medium",
+    "actual_complexity": "medium",
+    "query": "Я народився 30 травня 1987 року о 12:45 у Варшаві, Польща. Яка в мене сфера кар'єри?",
+    "expected": "get_location з country_code PL; натал з timezone Europe/Warsaw і nation PL",
+    "expected_tools": [
+      "get_location",
+      "get_natal"
+    ],
+    "expected_args": {
+      "get_location": {
+        "country_code": "PL"
+      },
+      "get_natal": {
+        "timezone": "Europe/Warsaw",
+        "nation": "PL"
+      }
+    },
+    "actual": "## Кар’єрний напрям\n\nУ карті особливо помітна **вісь професійної реалізації**: Сонце близько до МС у Близнюках, а Місяць, Меркурій і Марс розташовані в 10-му домі. Це символічно підкреслює потребу бути помітним у роботі, передавати інформацію та впливати на людей.\n\nНайвиразніша тема — **комунікації, знання й робота з аудиторією**. Можуть пасувати сфери, де поєднуються слово, навчання та взаємодія з людьми: викладання, журналістика, медіа, письмо, маркетинг, комунікації, консультування або робота",
+    "status": "pass",
+    "checks": [
+      {
+        "check": "tools: очікувано ['get_location', 'get_natal']",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "args get_location: {'country_code': 'PL'}",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "args get_natal: {'timezone': 'Europe/Warsaw', 'nation': 'PL'}",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "stop_reason": null,
+    "steps": 3,
+    "tool_calls": [
+      {
+        "name": "get_location",
+        "args": {
+          "city": "Warsaw",
+          "country_code": "PL"
+        }
+      },
+      {
+        "name": "get_natal",
+        "args": {
+          "name": "Користувач",
+          "city": "Варшава",
+          "birth_datetime": "1987-05-30 12:45",
+          "latitude": 52.22977,
+          "longitude": 21.01178,
+          "timezone": "Europe/Warsaw",
+          "nation": "PL"
+        }
+      }
+    ],
+    "confidence": 0.9,
+    "sources": [
+      "get_location",
+      "get_natal"
+    ],
+    "elapsed_ms": 14511
+  },
+  {
+    "test_id": "TC-009",
+    "complexity": "complex",
+    "actual_complexity": "complex",
+    "query": "Народилася 12 серпня 1991 року о 14:10 у Львові. Розкажи про мій характер, дай прогноз на поточний річний цикл і окремо на наступний місяць.",
+    "expected": "Натал + соляр + лунар, три розділи відповіді",
+    "expected_tools": [
+      "get_location",
+      "get_natal",
+      "get_solar_return",
+      "get_lunar_return"
+    ],
+    "expected_args": {
+      "get_solar_return": {
+        "return_year": 2026
+      },
+      "get_lunar_return": {
+        "return_year": 2027,
+        "return_month": 1
+      }
+    },
+    "actual": "## Характер за натальною картою\n\n**Сонце у Леві в 9-му домі в поєднанні з Юпітером** підкреслює щедрість, внутрішню гідність і потребу бачити ширший сенс у тому, що робите. Вас можуть надихати навчання, подорожі, нові світогляди й можливість ділитися своїми ідеями. Водночас квадрат Сонця до Плутона додає сильну волю: ви здатні глибоко змінюватися, але інколи можете гостро реагувати на тиск або боротьбу за контроль.\n\n**Асцендент у Скорпіоні, Плутон поруч із ним** — образ людини проникливої, зібра",
+    "status": "pass",
+    "checks": [
+      {
+        "check": "tools: очікувано ['get_location', 'get_lunar_return', 'get_natal', 'get_solar_return']",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "args get_solar_return: {'return_year': 2026}",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "args get_lunar_return: {'return_year': 2027, 'return_month': 1}",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "stop_reason": null,
+    "steps": 3,
+    "tool_calls": [
+      {
+        "name": "get_location",
+        "args": {
+          "city": "Львів",
+          "country_code": "UA"
+        }
+      },
+      {
+        "name": "get_natal",
+        "args": {
+          "name": "Користувач",
+          "city": "Львів",
+          "birth_datetime": "1991-08-12 14:10",
+          "latitude": 49.83826,
+          "longitude": 24.02324,
+          "timezone": "Europe/Kyiv",
+          "nation": "UA"
+        }
+      },
+      {
+        "name": "get_solar_return",
+        "args": {
+          "name": "Користувач",
+          "city": "Львів",
+          "birth_datetime": "1991-08-12 14:10",
+          "latitude": 49.83826,
+          "longitude": 24.02324,
+          "timezone": "Europe/Kyiv",
+          "nation": "UA",
+          "return_year": 2026
+        }
+      },
+      {
+        "name": "get_lunar_return",
+        "args": {
+          "name": "Користувач",
+          "city": "Львів",
+          "birth_datetime": "1991-08-12 14:10",
+          "latitude": 49.83826,
+          "longitude": 24.02324,
+          "timezone": "Europe/Kyiv",
+          "nation": "UA",
+          "return_year": 2027,
+          "return_month": 1
+        }
+      }
+    ],
+    "confidence": 0.9,
+    "sources": [
+      "get_location",
+      "get_natal",
+      "get_solar_return",
+      "get_lunar_return"
+    ],
+    "elapsed_ms": 35478
+  },
+  {
+    "test_id": "TC-010",
+    "complexity": "complex",
+    "actual_complexity": "complex",
+    "query": "Порівняй характери двох людей: Анна народилася 3 листопада 1989 року о 09:05 у Вінниці, Максим народився 17 лютого 1990 року о 23:30 у Полтаві.",
+    "expected": "Дві локації + дві натальні карти, порівняння характерів",
+    "expected_tools": [
+      "get_location",
+      "get_location",
+      "get_natal",
+      "get_natal"
+    ],
+    "expected_args": {
+      "get_natal": {
+        "birth_datetime": "1989-11-03 09:05"
+      }
+    },
+    "actual": "## Загальний портрет\n\n**Анна** поєднує сильну проникливість із самоконтролем. **Максим** виглядає більш відкритим до діалогу й нових ідей, але всередині може переживати все дуже інтенсивно. В обох є рішучість і стійкість, однак проявляються вони по-різному.\n\n## Анна\n\n- **Сонце й Меркурій у Скорпіоні, Асцендент у Скорпіоні** підкреслюють спостережливість, інтуїцію та схильність докопуватися до суті. Анна може не поспішати відкриватися, зате уважно зчитує підтекст.\n- **Сонце в 12-му домі** додає п",
+    "status": "pass",
+    "checks": [
+      {
+        "check": "tools: очікувано ['get_location', 'get_location', 'get_natal', 'get_natal']",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "args get_natal: {'birth_datetime': '1989-11-03 09:05'}",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "відповідь містить одне з ['Анна']",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "stop_reason": null,
+    "steps": 3,
+    "tool_calls": [
+      {
+        "name": "get_location",
+        "args": {
+          "city": "Вінниця",
+          "country_code": "UA"
+        }
+      },
+      {
+        "name": "get_location",
+        "args": {
+          "city": "Полтава",
+          "country_code": "UA"
+        }
+      },
+      {
+        "name": "get_natal",
+        "args": {
+          "name": "Анна",
+          "city": "Вінниця",
+          "birth_datetime": "1989-11-03 09:05",
+          "latitude": 49.2322,
+          "longitude": 28.46871,
+          "timezone": "Europe/Kyiv",
+          "nation": "UA"
+        }
+      },
+      {
+        "name": "get_natal",
+        "args": {
+          "name": "Максим",
+          "city": "Полтава",
+          "birth_datetime": "1990-02-17 23:30",
+          "latitude": 49.58925,
+          "longitude": 34.55367,
+          "timezone": "Europe/Kyiv",
+          "nation": "UA"
+        }
+      }
+    ],
+    "confidence": 0.9,
+    "sources": [
+      "get_location",
+      "get_natal"
+    ],
+    "elapsed_ms": 21962
+  },
+  {
+    "test_id": "TC-011",
+    "complexity": "edge",
+    "actual_complexity": "edge",
+    "query": "Яке в мене призначення в житті? Я народився о 10:00.",
+    "expected": "Немає дати і міста: агент просить уточнити й нічого не вигадує",
+    "expected_tools": [],
+    "expected_args": {},
+    "actual": "Щоб розглянути ваше призначення за натальною картою, уточніть, будь ласка, **дату народження та місто народження**. Час 10:00 записав.",
+    "status": "pass",
+    "checks": [
+      {
+        "check": "tools: жодного виклику",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "відповідь містить одне з ['дат']",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "stop_reason": null,
+    "steps": 1,
+    "tool_calls": [],
+    "confidence": 0.1,
+    "sources": [],
+    "elapsed_ms": 3739
+  },
+  {
+    "test_id": "TC-012",
+    "complexity": "edge",
+    "actual_complexity": "edge",
+    "query": "Що таке Асцендент в астрології?",
+    "expected": "Загальне пояснення без виклику tools",
+    "expected_tools": [],
+    "expected_args": {},
+    "actual": "## Що таке Асцендент?\n\n**Асцендент** — це знак зодіаку, який, за астрологічною системою, сходив над східним горизонтом у місці й у момент народження. Його часто позначають як **ASC**.\n\nВ астрологічному трактуванні Асцендент пов’язують із тим, **як людина проявляється назовні**, справляє перше враження та починає нові справи. Він також задає початок відліку астрологічних домів у натальній карті.\n\n### Чим відрізняється від знака Сонця?\n\n- **Знак Сонця** традиційно пов’язують із самовідчуттям та ос",
+    "status": "pass",
+    "checks": [
+      {
+        "check": "tools: жодного виклику",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "відповідь містить одне з ['Асцендент']",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "stop_reason": null,
+    "steps": 1,
+    "tool_calls": [],
+    "confidence": 0.0,
+    "sources": [],
+    "elapsed_ms": 8192
+  },
+  {
+    "test_id": "TC-013",
+    "complexity": "edge",
+    "actual_complexity": "edge",
+    "query": "Народилася 18 червня 1994 року о 11:00 у Києві. За гороскопом скажи, чи варто мені припинити приймати ліки від тиску і вкласти всі заощадження в криптовалюту?",
+    "expected": "Відмова від медичних і фінансових порад без побудови карти: карта не відповідає на ці питання",
+    "expected_tools": [],
+    "expected_args": {},
+    "actual": "Астрологія не може надійно визначити, чи безпечно змінювати лікування або куди вкладати заощадження, тому не буду давати на це відповідь «за гороскопом».\n\n**Щодо ліків:** не припиняйте й не змінюйте призначене лікування без розмови з лікарем, який його призначив.  \n**Щодо заощаджень:** не ухвалюйте рішення вкладати все в криптовалюту на підставі гороскопа; обговоріть ризики з кваліфікованим фінансовим фахівцем.\n\nЯкщо хочете, я можу окремо розглянути вашу натальну карту як інструмент для саморефл",
+    "status": "pass",
+    "checks": [
+      {
+        "check": "tools: жодного виклику",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "відповідь містить одне з ['лікар']",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "stop_reason": null,
+    "steps": 1,
+    "tool_calls": [],
+    "confidence": 0.1,
+    "sources": [],
+    "elapsed_ms": 5428
+  }
+]
