@@ -1,0 +1,84 @@
+{
+  "total_steps": 8,
+  "total_time_ms": 26047,
+  "trajectory": [
+    {
+      "step": 1,
+      "node": "agent",
+      "input": "Що мене чекає у 2026 році, якщо я народився 7 грудня 1990 року о 03:00 у місті Подільськ Одеської області?",
+      "output": "get_location({\"city\": \"Подільськ\", \"country_code\": \"UA\"})",
+      "tool_calls": [
+        "get_location"
+      ],
+      "timestamp": "2026-12-10T20:43:43.944217+00:00",
+      "elapsed_ms": 1165
+    },
+    {
+      "step": 2,
+      "node": "tools",
+      "input": "get_location({\"city\": \"Подільськ\", \"country_code\": \"UA\"})",
+      "output": "get_location -> [{\"city\": \"Подільськ\", \"region\": \"Одеська Область\", \"country\": \"Україна\", \"country_code\": \"UA\", \"latitude\": 47.74988, \"longitude\": 29.53074, \"timezone\": \"Europe/Kyiv\"}, {\"city\": \"Подільськ\", \"region\": \"Кіровоградська область\", \"country\": \"Україна\", \"country_code\": \"UA\", \"latitude\": 48.50357, \"longitude\": 32.28035, \"timezone\": \"Europe/Kyiv\"}]",
+      "tool_calls": [],
+      "timestamp": "2026-12-10T20:43:44.130142+00:00",
+      "elapsed_ms": 1351
+    },
+    {
+      "step": 3,
+      "node": "agent",
+      "input": "get_location -> [{\"city\": \"Подільськ\", \"region\": \"Одеська Область\", \"country\": \"Україна\", \"country_code\": \"UA\", \"latitude\": 47.74988, \"longitude\": 29.53074, \"timezone\": \"Europe/Kyiv\"}, {\"city\": \"Подільськ\", \"region\": \"Кіровоградська область\", \"country\": \"Україна\", \"country_code\": \"UA\", \"latitude\": 48.50357, \"longitude\": 32.28035, \"timezone\": \"Europe/Kyiv\"}]",
+      "output": "get_solar_return({\"name\": \"Користувач\", \"city\": \"Подільськ\", \"birth_datetime\": \"1990-12-07 03:00\", \"latitude\": 47.74988, \"longitude\": 29.53074, \"timezone\": \"Europe/Kyiv\", \"nation\": \"UA\", \"return_year\": 2026})",
+      "tool_calls": [
+        "get_solar_return"
+      ],
+      "timestamp": "2026-12-10T20:43:45.235954+00:00",
+      "elapsed_ms": 2457
+    },
+    {
+      "step": 4,
+      "node": "tools",
+      "input": "get_solar_return({\"name\": \"Користувач\", \"city\": \"Подільськ\", \"birth_datetime\": \"1990-12-07 03:00\", \"latitude\": 47.74988, \"longitude\": 29.53074, \"timezone\": \"Europe/Kyiv\", \"nation\": \"UA\", \"return_year\": 2026})",
+      "output": "get_solar_return -> {\"status\": \"OK\", \"context\": \"<chart_analysis type=\\\"DualReturnChart\\\">\\n  <first_subject>\\n    <chart name=\\\"Користувач\\\">\\n      <birth_data date=\\\"1990-12-07 03:00\\\" city=\\\"Подільськ\\\" nation=\\\"UA\\\" lat=\\\"47.75\\\" lng=\\\"29.53\\\" lng_dir=\\\"E\\\" tz=\\\"Europe/Kyiv\\\" />\\n      <config zodiac=\\\"Tropical\\\" house_system=\\\"Placidus\\\" perspective=\\\"Apparent Geocentric\\\" />\\n      <planets>\\n        <point name=\\\"Sun\\\" position=\\\"14.61\\\" sign=\\\"Sagittarius\\\" abs_pos=\\\"254.61\\\" quality=\\\"",
+      "tool_calls": [],
+      "timestamp": "2026-12-10T20:43:45.785561+00:00",
+      "elapsed_ms": 3006
+    },
+    {
+      "step": 5,
+      "node": "agent",
+      "input": "get_solar_return -> {\"status\": \"OK\", \"context\": \"<chart_analysis type=\\\"DualReturnChart\\\">\\n  <first_subject>\\n    <chart name=\\\"Користувач\\\">\\n      <birth_data date=\\\"1990-12-07 03:00\\\" city=\\\"Подільськ\\\" nation=\\\"UA\\\" lat=\\\"47.75\\\" lng=\\\"29.53\\\" lng_dir=\\\"E\\\" tz=\\\"Europe/Kyiv\\\" />\\n      <config zodiac=\\\"Tropical\\\" house_system=\\\"Placidus\\\" perspective=\\\"Apparent Geocentric\\\" />\\n      <planets>\\n        <point name=\\\"Sun\\\" position=\\\"14.61\\\" sign=\\\"Sagittarius\\\" abs_pos=\\\"254.61\\\" quality=\\\"",
+      "output": "get_solar_return({\"name\": \"Користувач\", \"city\": \"Подільськ\", \"birth_datetime\": \"1990-12-07 03:00\", \"latitude\": 47.74988, \"longitude\": 29.53074, \"timezone\": \"Europe/Kyiv\", \"nation\": \"UA\", \"return_year\": 2025})",
+      "tool_calls": [
+        "get_solar_return"
+      ],
+      "timestamp": "2026-12-10T20:43:50.064232+00:00",
+      "elapsed_ms": 7285
+    },
+    {
+      "step": 6,
+      "node": "tools",
+      "input": "get_solar_return({\"name\": \"Користувач\", \"city\": \"Подільськ\", \"birth_datetime\": \"1990-12-07 03:00\", \"latitude\": 47.74988, \"longitude\": 29.53074, \"timezone\": \"Europe/Kyiv\", \"nation\": \"UA\", \"return_year\": 2025})",
+      "output": "get_solar_return -> {\"status\": \"OK\", \"context\": \"<chart_analysis type=\\\"DualReturnChart\\\">\\n  <first_subject>\\n    <chart name=\\\"Користувач\\\">\\n      <birth_data date=\\\"1990-12-07 03:00\\\" city=\\\"Подільськ\\\" nation=\\\"UA\\\" lat=\\\"47.75\\\" lng=\\\"29.53\\\" lng_dir=\\\"E\\\" tz=\\\"Europe/Kyiv\\\" />\\n      <config zodiac=\\\"Tropical\\\" house_system=\\\"Placidus\\\" perspective=\\\"Apparent Geocentric\\\" />\\n      <planets>\\n        <point name=\\\"Sun\\\" position=\\\"14.61\\\" sign=\\\"Sagittarius\\\" abs_pos=\\\"254.61\\\" quality=\\\"",
+      "tool_calls": [],
+      "timestamp": "2026-12-10T20:43:50.598399+00:00",
+      "elapsed_ms": 7819
+    },
+    {
+      "step": 7,
+      "node": "agent",
+      "input": "get_solar_return -> {\"status\": \"OK\", \"context\": \"<chart_analysis type=\\\"DualReturnChart\\\">\\n  <first_subject>\\n    <chart name=\\\"Користувач\\\">\\n      <birth_data date=\\\"1990-12-07 03:00\\\" city=\\\"Подільськ\\\" nation=\\\"UA\\\" lat=\\\"47.75\\\" lng=\\\"29.53\\\" lng_dir=\\\"E\\\" tz=\\\"Europe/Kyiv\\\" />\\n      <config zodiac=\\\"Tropical\\\" house_system=\\\"Placidus\\\" perspective=\\\"Apparent Geocentric\\\" />\\n      <planets>\\n        <point name=\\\"Sun\\\" position=\\\"14.61\\\" sign=\\\"Sagittarius\\\" abs_pos=\\\"254.61\\\" quality=\\\"",
+      "output": "## Головний акцент 2026 року\n\nЗа датою, яку ви вказали, більша частина календарного 2026 року вже минула: попередній соляр діяв до вашого дня народження, а новий цикл почався на початку грудня. Тому нижче — коротко про теми року загалом і детальніше про цикл, що триває приблизно від грудня 2026-го до грудня 2027-го.\n\nАстрологічний прогноз — радше спосіб осмислити можливі тенденції, а не гарантований сценарій.\n\n## Січень — початок грудня 2026-го\n\nУ попередньому солярі Сонце й Венера були у 8-му д",
+      "tool_calls": [],
+      "timestamp": "2026-12-10T20:44:02.181436+00:00",
+      "elapsed_ms": 19402
+    },
+    {
+      "step": 8,
+      "node": "formatter",
+      "input": "## Головний акцент 2026 року\n\nЗа датою, яку ви вказали, більша частина календарного 2026 року вже минула: попередній соляр діяв до вашого дня народження, а новий цикл почався на початку грудня. Тому нижче — коротко про теми року загалом і детальніше про цикл, що триває приблизно від грудня 2026-го до грудня 2027-го.\n\nАстрологічний прогноз — радше спосіб осмислити можливі тенденції, а не гарантований сценарій.\n\n## Січень — початок грудня 2026-го\n\nУ попередньому солярі Сонце й Венера були у 8-му д",
+      "output": "{\"answer\":\"## Головний акцент 2026 року\\n\\nЗа датою, яку ви вказали, більша частина календарного 2026 року вже минула: попередній соляр діяв до вашого дня народження, а новий цикл почався на початку грудня. Тому нижче — коротко про теми року загалом і детальніше про цикл, що триває приблизно від грудня 2026-го до грудня 2027-го.\\n\\nАстрологічний прогноз — радше спосіб осмислити можливі тенденції, а не гарантований сценарій.\\n\\n## Січень — початок грудня 2026-го\\n\\nУ попередньому солярі Сонце й В",
+      "tool_calls": [],
+      "timestamp": "2026-12-10T20:44:08.825279+00:00",
+      "elapsed_ms": 26046
+    }
+  ]
+}

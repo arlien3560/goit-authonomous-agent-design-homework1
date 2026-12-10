@@ -1,15 +1,17 @@
 import operator
 import os
+import time
 from datetime import date
 from typing import TypedDict, Annotated, Literal
 
 from dotenv import load_dotenv
-from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_openai import ChatOpenAI
 from langgraph.graph import StateGraph, START, END
 from langgraph.prebuilt import ToolNode
 from pydantic import BaseModel, Field
 
+import safety
 import tools
 
 load_dotenv()
@@ -23,6 +25,7 @@ llm = ChatOpenAI(
 )
 
 llm_with_tools = llm.bind_tools(tools.ASTRO_TOOLS)
+loop_detector = safety.LoopDetector()
 
 # ── Системний промпт ─────────────────────────────────────────────
 SYSTEM_PROMPT = """Ти - астрологічний асистент. Відповідаєш українською мовою.
@@ -86,16 +89,64 @@ class AgentState(TypedDict):
     messages: Annotated[list, operator.add]
     step_count: int
     final_answer: AgentAnswer | None
+    started_at: float          # time.monotonic() на старті запуску, для timeout
+    stop_reason: str | None    # 'max_steps' | 'timeout' | 'loop' або None
+
+
+def initial_state(question: str) -> dict:
+    """Початковий стан графа для нового запитання."""
+    loop_detector.reset()  # повтори з попереднього запуску не рахуються
+    return {
+        'messages': [HumanMessage(content=question)],
+        'step_count': 0,
+        'final_answer': None,
+        'started_at': time.monotonic(),
+        'stop_reason': None,
+    }
 
 
 # ── Вузол agent ──────────────────────────────────────────────────
+def stop(state: AgentState, reason: str, text: str) -> dict:
+    """Зупинити цикл: повідомлення без tool_calls веде router у formatter."""
+    return {
+        'messages': [AIMessage(content=text)],
+        'step_count': state.get('step_count', 0),
+        'stop_reason': reason,
+    }
+
+
 def agent_node(state: AgentState) -> dict:
-    """LLM приймає рішення: викликати tool чи відповісти."""
+    """LLM приймає рішення: викликати tool чи відповісти. Із захисними перевірками."""
+    step = state.get('step_count', 0)
+
+    # 1. max_steps: до виклику LLM
+    if safety.steps_exceeded(step):
+        return stop(state, 'max_steps', (
+            f'Досягнуто ліміт кроків ({safety.MAX_STEPS}). '
+            f'Часткова відповідь: оброблено {step} кроків, повний результат не отримано.'
+        ))
+
+    # 2. timeout: до виклику LLM
+    if safety.timeout_exceeded(state['started_at']):
+        return stop(state, 'timeout', (
+            f'Перевищено тайм-аут ({safety.TIMEOUT_SECONDS} с). '
+            f'Часткова відповідь: оброблено {step} кроків, повний результат не отримано.'
+        ))
+
     system = SystemMessage(content=SYSTEM_PROMPT.format(today=date.today().isoformat()))
     response = llm_with_tools.invoke([system, *state['messages']])
+
+    # 3. зациклення: після відповіді LLM, до виконання tools
+    for call in response.tool_calls or []:
+        if loop_detector.check(call['name'], call['args']):
+            return stop(state, 'loop', (
+                f'Виявлено зациклення: {call["name"]} викликано {safety.MAX_REPEATS} рази '
+                f'поспіль з однаковими аргументами. Виконання зупинено.'
+            ))
+
     return {
         'messages': [response],
-        'step_count': state.get('step_count', 0) + 1,
+        'step_count': step + 1,
     }
 
 
@@ -112,9 +163,15 @@ def used_tool_names(messages: list) -> list[str]:
 def formatter_node(state: AgentState) -> dict:
     """Перетворити фінальний текст агента на AgentAnswer."""
     tool_names = used_tool_names(state['messages'])
+    last_text = state['messages'][-1].content
+
+    # Аварійна зупинка: LLM більше не викликаємо, впевненість нульова
+    if state.get('stop_reason'):
+        return {'final_answer': AgentAnswer(answer=last_text, confidence=0.0, sources=tool_names)}
+
     prompt = FORMATTER_PROMPT.format(
         tool_names=', '.join(tool_names) or 'жодного',
-        answer=state['messages'][-1].content,
+        answer=last_text,
     )
     # LLM без bind_tools: тут потрібен лише структурований вивід
     final_answer = llm.with_structured_output(AgentAnswer).invoke(prompt)
@@ -148,11 +205,7 @@ app = graph.compile()
 # ── Запуск ───────────────────────────────────────────────────────
 def ask(question: str) -> dict:
     """Поставити агенту питання і повернути фінальний стан графа."""
-    return app.invoke({
-        'messages': [HumanMessage(content=question)],
-        'step_count': 0,
-        'final_answer': None,
-    })
+    return app.invoke(initial_state(question))
 
 
 if __name__ == '__main__':
