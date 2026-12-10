@@ -140,8 +140,8 @@ graph.add_node('formatter', formatter_node)
 
 graph.add_edge(START, 'agent')
 graph.add_conditional_edges('agent', should_continue)
-graph.add_edge('tools', 'agent')  # після tools → назад до agent
-graph.add_edge('formatter', END)  # структурована відповідь → завершення
+graph.add_edge('tools', 'agent')
+graph.add_edge('formatter', END)
 
 app = graph.compile()
 
