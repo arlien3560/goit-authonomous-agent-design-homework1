@@ -167,3 +167,14 @@ if __name__ == '__main__':
     print(f'Confidence: {final_answer.confidence}')
     print(f'Sources: {final_answer.sources}')
     print(f'Steps: {result["step_count"]}')
+
+    print('\n' + '-' * 80 + '\n')
+
+    result2 = ask(
+        'Який прогноз на наступний рік, якщо я народився 7 грудня 1995 року о 03:00 у місті Києві?'
+    )
+    final_answer2 = result2['final_answer']
+    print(final_answer2.answer)
+    print(f'Confidence: {final_answer2.confidence}')
+    print(f'Sources: {final_answer2.sources}')
+    print(f'Steps: {result2["step_count"]}')
