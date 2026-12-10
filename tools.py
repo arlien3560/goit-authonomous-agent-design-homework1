@@ -1,6 +1,6 @@
 """Інструменти астрологічного агента (Завдання 1).
 
-Три tools: натальна карта, соляр, лунар.
+Чотири tools: координати міста, натальна карта, соляр, лунар.
 LLM та граф тут немає: вони живуть в agent.py.
 """
 
@@ -24,6 +24,8 @@ PATH_SOLAR_RETURN = 'context/solar-return'
 PATH_LUNAR_RETURN = 'context/lunar-return'
 REQUEST_TIMEOUT_SECONDS = 30
 
+GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search'
+
 BIRTH_FORMAT = '%Y-%m-%d %H:%M'
 MIN_YEAR = 1900
 MAX_YEAR = 2100
@@ -44,6 +46,11 @@ class BirthData(BaseModel):
     latitude: float = Field(description='Широта місця народження, від -90 до 90 (Київ: 50.4501)')
     longitude: float = Field(description='Довгота місця народження, від -180 до 180 (Київ: 30.5234)')
     timezone: str = Field(description='Часовий пояс IANA місця народження (наприклад, "Europe/Kyiv")')
+    nation: str | None = Field(
+        default=None,
+        description='Код країни народження ISO 3166-1 alpha-2 (наприклад, "UA"). '
+                    'Береться з поля country_code результату get_location',
+    )
 
     @field_validator('name', 'city')
     @classmethod
@@ -93,6 +100,15 @@ class BirthData(BaseModel):
         except (ZoneInfoNotFoundError, ValueError):
             raise ValueError(f'Невідомий часовий пояс "{value}". Приклад: "Europe/Kyiv"')
         return value
+
+    @field_validator('nation')
+    @classmethod
+    def nation_format(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if len(value) != 2 or not value.isalpha():
+            raise ValueError('Код країни має складатися з 2 літер (наприклад, "UA")')
+        return value.upper()
 
 
 class NatalInput(BirthData):
@@ -155,15 +171,45 @@ class LunarReturnInput(BirthData):
         return self
 
 
+class LocationInput(BaseModel):
+    """Параметри пошуку координат міста."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    city: str = Field(description='Назва міста будь-якою мовою (наприклад, "Kyiv" або "Львів")')
+    country_code: str | None = Field(
+        default=None,
+        description='Необов\'язковий код країни ISO 3166-1 alpha-2 (наприклад, "UA"), '
+                    'щоб відрізнити міста з однаковою назвою',
+    )
+
+    @field_validator('city')
+    @classmethod
+    def city_not_empty(cls, value: str) -> str:
+        if len(value) < 2:
+            raise ValueError('Назва міста повинна містити мінімум 2 символи')
+        return value
+
+    @field_validator('country_code')
+    @classmethod
+    def country_code_format(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if len(value) != 2 or not value.isalpha():
+            raise ValueError('Код країни має складатися з 2 літер (наприклад, "UA")')
+        return value.upper()
+
+
 # ── Робота з API ─────────────────────────────────────────────────
 class AstroApiError(Exception):
     """Помилка звернення до астрологічного API."""
 
 
 def build_subject(name: str, city: str, birth_datetime: DateTime,
-                  latitude: float, longitude: float, timezone: str) -> dict:
+                  latitude: float, longitude: float, timezone: str,
+                  nation: str | None = None) -> dict:
     """Зібрати блок subject для тіла запиту."""
-    return {
+    subject = {
         'name': name,
         'year': birth_datetime.year,
         'month': birth_datetime.month,
@@ -175,6 +221,10 @@ def build_subject(name: str, city: str, birth_datetime: DateTime,
         'latitude': latitude,
         'timezone': timezone,
     }
+    # Без nation API підставляє "GB"; на розрахунки це не впливає, але псує опис карти
+    if nation:
+        subject['nation'] = nation
+    return subject
 
 
 def make_request(path: str, payload: dict) -> dict:
@@ -219,9 +269,60 @@ def call_api(path: str, payload: dict) -> str:
 
 
 # ── Tools ────────────────────────────────────────────────────────
+@tool(args_schema=LocationInput)
+def get_location(city: str, country_code: str | None = None) -> str:
+    """Знайти широту, довготу та часовий пояс (IANA) міста за його назвою.
+
+    Використовуйте ПЕРЕД get_natal, get_solar_return чи get_lunar_return,
+    якщо користувач назвав місто народження, але не дав координат і
+    часового поясу. Якщо місто неоднозначне, передайте country_code.
+    Повертає до 5 варіантів: оберіть той, чия область (region) та країна
+    збігаються зі словами користувача.
+
+    Приклад запиту: "Я народився у Львові 7 грудня 1990 о 3:00".
+
+    Returns:
+        JSON-рядок зі списком варіантів, у кожного поля city, region, country,
+        country_code, latitude, longitude, timezone, або рядок "ПОМИЛКА API: ...".
+    """
+    params = {'name': city, 'count': 5, 'language': 'uk', 'format': 'json'}
+    if country_code:
+        params['countryCode'] = country_code
+
+    try:
+        response = requests.get(GEOCODING_URL, params=params, timeout=REQUEST_TIMEOUT_SECONDS)
+        response.raise_for_status()
+        results = response.json().get('results') or []
+    except (requests.RequestException, ValueError) as error:
+        return f'ПОМИЛКА API: геокодування не виконано: {error}'
+
+    # Залишаємо лише варіанти, де є все потрібне для розрахунку карти
+    places = [
+        {
+            'city': place.get('name'),
+            'region': place.get('admin1'),
+            'country': place.get('country'),
+            'country_code': place.get('country_code'),
+            'latitude': place.get('latitude'),
+            'longitude': place.get('longitude'),
+            'timezone': place.get('timezone'),
+        }
+        for place in results
+        if place.get('latitude') is not None
+        and place.get('longitude') is not None
+        and place.get('timezone')
+    ]
+
+    if not places:
+        return f'ПОМИЛКА API: місто "{city}" не знайдено. Уточніть назву або country_code'
+
+    return jsonlib.dumps(places, ensure_ascii=False)
+
+
 @tool(args_schema=NatalInput)
 def get_natal(name: str, city: str, birth_datetime: DateTime,
-              latitude: float, longitude: float, timezone: str) -> str:
+              latitude: float, longitude: float, timezone: str,
+              nation: str | None = None) -> str:
     """Отримати натальну карту: положення планет, домів та аспекти на момент народження.
 
     Використовуйте, коли питають про характер, сильні та слабкі сторони,
@@ -233,13 +334,14 @@ def get_natal(name: str, city: str, birth_datetime: DateTime,
     Returns:
         JSON-рядок з описом натальної карти або рядок "ПОМИЛКА API: ...".
     """
-    subject = build_subject(name, city, birth_datetime, latitude, longitude, timezone)
+    subject = build_subject(name, city, birth_datetime, latitude, longitude, timezone, nation)
     return call_api(PATH_NATAL, {'subject': subject})
 
 
 @tool(args_schema=SolarReturnInput)
 def get_solar_return(name: str, city: str, birth_datetime: DateTime,
                      latitude: float, longitude: float, timezone: str,
+                     nation: str | None = None,
                      return_year: int | None = None) -> str:
     """Отримати соляр: карту на момент повернення Сонця в натальне положення.
 
@@ -253,7 +355,7 @@ def get_solar_return(name: str, city: str, birth_datetime: DateTime,
     Returns:
         JSON-рядок з описом соляра або рядок "ПОМИЛКА API: ...".
     """
-    subject = build_subject(name, city, birth_datetime, latitude, longitude, timezone)
+    subject = build_subject(name, city, birth_datetime, latitude, longitude, timezone, nation)
     payload = {'subject': subject, 'year': return_year or DateTime.now().year}
     return call_api(PATH_SOLAR_RETURN, payload)
 
@@ -261,6 +363,7 @@ def get_solar_return(name: str, city: str, birth_datetime: DateTime,
 @tool(args_schema=LunarReturnInput)
 def get_lunar_return(name: str, city: str, birth_datetime: DateTime,
                      latitude: float, longitude: float, timezone: str,
+                     nation: str | None = None,
                      return_year: int | None = None,
                      return_month: int | None = None) -> str:
     """Отримати лунар: карту на момент повернення Місяця в натальне положення.
@@ -275,17 +378,16 @@ def get_lunar_return(name: str, city: str, birth_datetime: DateTime,
         JSON-рядок з описом лунара або рядок "ПОМИЛКА API: ...".
     """
     now = DateTime.now()
-    subject = build_subject(name, city, birth_datetime, latitude, longitude, timezone)
+    subject = build_subject(name, city, birth_datetime, latitude, longitude, timezone, nation)
     payload = {
         'subject': subject,
         'year': return_year or now.year,
-        # УВАГА: поле month я не перевіряла, звір з документацією своєї версії API
         'month': return_month or now.month,
     }
     return call_api(PATH_LUNAR_RETURN, payload)
 
 
-ASTRO_TOOLS = [get_natal, get_solar_return, get_lunar_return]
+ASTRO_TOOLS = [get_location, get_natal, get_solar_return, get_lunar_return]
 
 
 # ── Демонстрація та unit-тести ───────────────────────────────────
@@ -296,6 +398,7 @@ VALID_BIRTH = {
     'latitude': 50.45,
     'longitude': 30.52,
     'timezone': 'Europe/Kyiv',
+    'nation': 'UA',
 }
 
 
@@ -323,15 +426,27 @@ def run_validation_tests() -> None:
     expect_invalid(NatalInput, 'широта 120', latitude=120)
     expect_invalid(NatalInput, 'довгота -200', longitude=-200)
     expect_invalid(NatalInput, 'неіснуючий пояс', timezone='Europe/Nowhere')
+    expect_invalid(NatalInput, 'код країни "UKR"', nation='UKR')
     expect_invalid(SolarReturnInput, 'рік до народження', return_year=1980)
     expect_invalid(SolarReturnInput, 'рік 3000', return_year=3000)
     expect_invalid(LunarReturnInput, 'місяць 13', return_month=13)
     expect_invalid(LunarReturnInput, 'рік до народження', return_year=1980)
 
+    for label, arguments in (('порожнє місто', {'city': ''}),
+                             ('код країни "UKR"', {'city': 'Kyiv', 'country_code': 'UKR'})):
+        try:
+            LocationInput(**arguments)
+        except ValueError as error:
+            print(f'  OK   LocationInput: {label} -> {error.errors()[0]["msg"]}')
+        else:
+            raise AssertionError(f'LocationInput: {label} мало бути відхилено')
+
 
 def run_tool_demo() -> None:
     """Окремий виклик кожного tool. Потребує RAPIDAPI_KEY."""
     print('Виклики tools:')
+    print(f'  get_location: {get_location.invoke({"city": "Lviv", "country_code": "UA"})}')
+    print(f'  get_location: {get_location.invoke({"city": "Qwertyuiopgrad"})}')
     calls = [
         (get_natal, VALID_BIRTH),
         (get_solar_return, {**VALID_BIRTH, 'return_year': 2026}),
